@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V2 Electricals Receipt</title>
+  <style>
+    @page {
+      size: 72mm auto;
+      margin: 0;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      background: #e5e5e5;
+      color: #000;
+      font-family: "Bahnschrift Condensed", "Arial Narrow", "Roboto Condensed", "sans-serif-condensed", Arial, sans-serif;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px;
+    }
+    .no-print {
+      width: 72mm;
+      margin-bottom: 10px;
+    }
+    .no-print button {
+      width: 100%;
+      padding: 12px;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      border: none;
+      border-radius: 6px;
+      background: #4a148c;
+      color: #fff;
+      cursor: pointer;
+    }
+    /* Screen Preview Sizing (72mm exact preview) */
+    .receipt {
+      width: 72mm;
+      background: #fff;
+      padding: 2mm 1mm 3mm 1mm;
+      font-size: 12.5px;
+      line-height: 1.22;
+    }
+    .center { text-align: center; }
+    .shop-name {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      line-height: 1.1;
+    }
+    .shop-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+    .divider {
+      border-top: 1.5px dashed #000;
+      margin: 4px 0;
+    }
+    .solid-divider {
+      border-top: 1.8px solid #000;
+      margin: 4px 0;
+    }
+    .estimate-box {
+      display: none;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 2px 0 4px 0;
+      border-bottom: 1.5px dashed #000;
+      margin-bottom: 4px;
+    }
+    .meta-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 4px;
+      font-size: 11.5px;
+      line-height: 1.25;
+    }
+    .meta-left { flex: 1; min-width: 0; word-wrap: break-word; }
+    .meta-right { white-space: nowrap; }
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .items-table th {
+      font-size: 12px;
+      font-weight: 900;
+      padding: 1px 1px 4px 1px;
+      border-bottom: 1.5px dashed #000;
+      text-align: left;
+    }
+    .items-table td {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 1px;
+      vertical-align: top;
+      word-wrap: break-word;
+    }
+    .col-desc { width: 40%; text-align: left; }
+    .col-qty  { width: 16%; text-align: right; padding-right: 3px !important; }
+    .col-rate { width: 20%; text-align: right; white-space: nowrap; }
+    .col-amt  { width: 24%; text-align: right; white-space: nowrap; }
+    .totals-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin: 2px 0;
+    }
+    .totals-table {
+      border-collapse: collapse;
+    }
+    .totals-table td {
+      white-space: nowrap;
+      padding: 1px 0;
+    }
+    .gt-row td {
+      font-size: 16.5px;
+      font-weight: 900;
+      padding-bottom: 2px;
+    }
+    .pay-row td {
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .tot-label { text-align: left; padding-right: 6px; }
+    .tot-colon { padding-right: 4px; }
+    .tot-val   { text-align: right; }
+    .terms {
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+    .term-item {
+      display: flex;
+      gap: 3px;
+      margin-top: 1px;
+    }
+    .sign-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+    .thanks {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      margin-top: 6px;
+    }
+
+    /* Full-Width Edge-to-Edge Print Scaling (Works on both 72mm & A4 drivers) */
+    @media print {
+      html, body {
+        width: 100%;
+        background: #fff;
+        padding: 0;
+        margin: 0;
+        display: block;
+      }
+      .no-print { display: none !important; }
+      .receipt {
+        width: 100%;
+        max-width: none;
+        padding: 0 0.8vw 1vw 0.8vw;
+        margin: 0;
+        font-size: 4.5vw;
+        line-height: 1.22;
+      }
+      .shop-name { font-size: 8vw; letter-spacing: 0.15vw; }
+      .shop-sub { font-size: 4.2vw; margin-top: 0.4vw; }
+      .divider { border-top: 0.5vw dashed #000; margin: 1.4vw 0; }
+      .solid-divider { border-top: 0.65vw solid #000; margin: 1.4vw 0; }
+      .estimate-box {
+        font-size: 5.5vw;
+        padding: 0.8vw 0 1.4vw 0;
+        border-bottom: 0.5vw dashed #000;
+        margin-bottom: 1.4vw;
+      }
+      .meta-grid { font-size: 4.2vw; gap: 1.2vw; }
+      .items-table th {
+        font-size: 4.3vw;
+        padding: 0.4vw 0.3vw 1.2vw 0.3vw;
+        border-bottom: 0.5vw dashed #000;
+      }
+      .items-table td {
+        font-size: 4.5vw;
+        padding: 1vw 0.3vw;
+      }
+      .col-qty { padding-right: 1vw !important; }
+      .gt-row td { font-size: 6vw; padding-bottom: 0.6vw; }
+      .pay-row td { font-size: 4.8vw; }
+      .tot-label { padding-right: 1.8vw; }
+      .tot-colon { padding-right: 1.2vw; }
+      .terms { font-size: 3.8vw; margin-top: 0.8vw; }
+      .term-item { gap: 1vw; margin-top: 0.4vw; }
+      .sign-row { font-size: 4.3vw; margin-top: 3vw; }
+      .thanks { font-size: 4.7vw; margin-top: 2.2vw; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button onclick="window.print()">PRINT RECEIPT</button>
+  </div>
+
+  <div class="receipt">
+    <div class="center">
+      <div class="shop-name">V2 ELECTRICALS</div>
+      <div class="shop-sub">Nachiyarpettai, Cuddalore, Tamil Nadu</div>
+      <div class="shop-sub">Email: v2cuddalore@gmail.com</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div id="estimate-box" class="estimate-box">*** ESTIMATE ONLY ***</div>
+
+    <div class="meta-grid">
+      <div class="meta-left">
+        <div>Customer: <span id="cust-name"></span></div>
+        <div>Bill No : <span id="inv-id"></span></div>
+      </div>
+      <div class="meta-right">
+        <div>Date : <span id="inv-date"></span></div>
+        <div>Time : <span id="inv-time"></span></div>
+      </div>
+    </div>
+
+    <div class="solid-divider"></div>
+
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th class="col-desc">S.No Description</th>
+          <th class="col-qty">Qty</th>
+          <th class="col-rate">Rate</th>
+          <th class="col-amt">Amount</th>
+        </tr>
+      </thead>
+      <tbody id="items-body"></tbody>
+    </table>
+
+    <div class="solid-divider"></div>
+
+    <div class="totals-wrap">
+      <table class="totals-table">
+        <tr class="gt-row">
+          <td class="tot-label">Grand Total</td>
+          <td class="tot-colon">:</td>
+          <td class="tot-val" id="grand-total"></td>
+        </tr>
+        <tr id="cash-row" class="pay-row" style="display:none;">
+          <td class="tot-label">Cash Received</td>
+          <td class="tot-colon">:</td>
+          <td class="tot-val" id="cash-val"></td>
+        </tr>
+        <tr id="gpay-row" class="pay-row" style="display:none;">
+          <td class="tot-label">GPay Received</td>
+          <td class="tot-colon">:</td>
+          <td class="tot-val" id="gpay-val"></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="terms">
+      <div>Terms &amp; Conditions -</div>
+      <div class="term-item"><span>1.</span><span>Goods once sold not be taken back &amp; no cash Refund.</span></div>
+      <div class="term-item"><span>2.</span><span>Goods may be exchanged with in week only on the presentation of Cash Memo with No damage From 2pm to 4pm.</span></div>
+      <div class="term-item"><span>3.</span><span>No Guarantee for Colours &amp; Pilings.</span></div>
+    </div>
+
+    <div class="sign-row">
+      <span>E &amp; O.E</span>
+      <span>For "V2 ELECTRICALS"</span>
+    </div>
+
+    <div class="thanks">!!! Thank You !!! Visit Again !!!</div>
+  </div>
+
+  <script>
+    const raw = window.location.hash.substring(1) || window.location.search.substring(1);
+    const params = new URLSearchParams(raw);
+
+    const parseMoney = (v) => {
+      if (!v) return NaN;
+      return parseFloat(v.replace(/^(Rs\.?|₹)\s*/i, "").replace(/,/g, "").trim());
+    };
+
+    const fmtNum = (v) => {
+      const n = parseMoney(v);
+      if (isNaN(n)) return (v || "").replace(/^(Rs\.?|₹)\s*/i, "").trim();
+      return n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+
+    const fmtRs = (v) => "Rs." + fmtNum(v);
+
+    if ((params.get("st") || "").trim().toLowerCase() === "estimate") {
+      document.getElementById("estimate-box").style.display = "block";
+    }
+
+    document.getElementById("cust-name").textContent = (params.get("cn") || "").trim();
+    document.getElementById("inv-id").textContent = (params.get("id") || "").trim();
+    document.getElementById("inv-date").textContent = (params.get("d") || "").trim();
+    document.getElementById("inv-time").textContent = (params.get("t") || "").trim().toLowerCase();
+    document.getElementById("grand-total").textContent = fmtRs(params.get("gt") || "0");
+
+    const crNum = parseMoney(params.get("cr"));
+    if (!isNaN(crNum) && crNum > 0) {
+      document.getElementById("cash-val").textContent = fmtRs(params.get("cr"));
+      document.getElementById("cash-row").style.display = "table-row";
+    }
+
+    const grNum = parseMoney(params.get("gr"));
+    if (!isNaN(grNum) && grNum > 0) {
+      document.getElementById("gpay-val").textContent = fmtRs(params.get("gr"));
+      document.getElementById("gpay-row").style.display = "table-row";
+    }
+
+    const itemsRaw = params.get("items") || "";
+    const rows = itemsRaw
+      .split("||")
+      .map(r => r.replace(/^[\s,]+/, "").trim())
+      .filter(Boolean)
+      .map(r => r.split("~"))
+      .sort((a, b) => (parseFloat(a[0]) || 0) - (parseFloat(b[0]) || 0));
+
+    const tbody = document.getElementById("items-body");
+    rows.forEach((cols, idx) => {
+      const tr = document.createElement("tr");
+      const sno = (cols[0] || (idx + 1)).toString().trim();
+      const name = (cols[1] || "").trim();
+      const qty = (cols[2] || "").trim();
+      const rate = fmtNum(cols[3]);
+      const amt = fmtNum(cols[4]);
+
+      [
+        { text: sno + ". " + name, cls: "col-desc" },
+        { text: qty, cls: "col-qty" },
+        { text: rate, cls: "col-rate" },
+        { text: amt, cls: "col-amt" }
+      ].forEach(c => {
+        const td = document.createElement("td");
+        td.className = c.cls;
+        td.textContent = c.text;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+
+    window.addEventListener("load", () => {
+      setTimeout(() => window.print(), 250);
+    });
+  </script>
+</body>
+</html>
